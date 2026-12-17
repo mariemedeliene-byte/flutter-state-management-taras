@@ -1,17 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Лічильник «виконано N з M» в AppBar.
-class TodoStats extends StatelessWidget {
-  const TodoStats({super.key, required this.done, required this.total});
+import '../state/todo_scope.dart';
 
-  final int done;
-  final int total;
+/// Лічильник «виконано N з M» в AppBar; сам підписується на модель.
+class TodoStats extends StatelessWidget {
+  const TodoStats({super.key});
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('build: TodoStats');
+    final model = TodoScope.of(context);
     return Padding(
       padding: const EdgeInsets.only(right: 16),
-      child: Center(child: Text('виконано $done з $total')),
+      child: Center(child: Text('виконано ${model.doneCount} з ${model.total}')),
     );
   }
 }

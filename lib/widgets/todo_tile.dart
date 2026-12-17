@@ -19,6 +19,7 @@ class TodoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('build: TodoTile #${todo.id}');
     return Dismissible(
       key: ValueKey(todo.id),
       background: Container(

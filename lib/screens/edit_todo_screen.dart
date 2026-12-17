@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/todo.dart';
+import '../state/todo_scope.dart';
 
-/// Екран редагування справи. Поля форми — ефемерний стан екрана.
+/// Екран редагування справи. Поля форми — ефемерний стан екрана;
+/// збереження йде прямо в модель через [TodoScope.read].
 class EditTodoScreen extends StatefulWidget {
-  const EditTodoScreen({super.key, required this.todo, required this.onSave});
+  const EditTodoScreen({super.key, required this.todo});
 
   final Todo todo;
-  final ValueChanged<Todo> onSave;
 
   @override
   State<EditTodoScreen> createState() => _EditTodoScreenState();
@@ -29,7 +30,7 @@ class _EditTodoScreenState extends State<EditTodoScreen> {
 
   void _save() {
     if (!_formKey.currentState!.validate()) return;
-    widget.onSave(widget.todo.copyWith(
+    TodoScope.read(context).update(widget.todo.copyWith(
       title: _title.text.trim(),
       description: _description.text.trim(),
     ));
@@ -38,6 +39,7 @@ class _EditTodoScreenState extends State<EditTodoScreen> {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('build: EditTodoScreen');
     return Scaffold(
       appBar: AppBar(title: const Text('Редагування справи')),
       body: Padding(
