@@ -1,17 +1,70 @@
-# flutter_state_management_taras
+# flutter-state-management-taras
 
-A new Flutter project.
+Практична робота 6.1 «Базовий State Management у Flutter» (Програмування для мобільних платформ, група alk43, Тарас Денис Миколайович).
 
-## Getting Started
+**Номер у списку: 82; варіант 2 за циклом 1–5 - «Список справ».**
 
-This project is a starting point for a Flutter application.
+Todo-застосунок: додавання справи з назвою та необов'язковим описом, позначення «виконано», видалення свайпом (`Dismissible`) зі «Скасувати» в `SnackBar`, фільтр «Усі / Активні / Виконані», екран редагування, лічильник «виконано N з M» в `AppBar`.
 
-A few resources to get you started if this is your first Flutter project:
+Лише Flutter SDK (пакети `provider`, `flutter_bloc`, `riverpod`, `get` не використовуються).
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Запуск
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
+
+## Два етапи (git-теги)
+
+| Тег | Що зроблено |
+|---|---|
+| `stage-1-lifting` | Перелік справ піднято до спільного предка `TodoRoot` (`setState`); вниз передається конструкторами, зміни повертаються колбеками (`onAdd`, `onToggle`, `onUpdate`, `onRemove`, `onRestore`). |
+| `stage-2-inherited` | Стан винесено в `TodoModel` (`ChangeNotifier`) і надано через `TodoScope` (`InheritedNotifier`) зі статичними `of(context)` / `read(context)`. Передавання через проміжні віджети прибрано. |
+
+Теги створено локально: `git tag stage-1-lifting`, `git tag stage-2-inherited` (перед здачею: `git push --tags`).
+
+## Структура `lib/`
+
+- `models/todo.dart` - незмінна справа з `copyWith`; `models/todo_filter.dart` - фільтр списку;
+- `state/todo_model.dart` (`add`, `toggle`, `update`, `remove`, `restore`), `state/todo_scope.dart` - стан застосунку (етап 2);
+- `screens/todo_list_screen.dart`, `screens/edit_todo_screen.dart` (на етапі 1 також `screens/todo_root.dart`);
+- `widgets/add_todo_form.dart`, `widgets/todo_list.dart`, `widgets/todo_tile.dart`, `widgets/todo_stats.dart`.
+
+## Таблиця стану
+
+| Дані | Де живуть | Чому саме там |
+|---|---|---|
+| Перелік справ | `TodoModel` (етап 1: `_TodoRootState`) | Потрібен списку, лічильнику в AppBar і екрану редагування: стан застосунку |
+| Лічильник «виконано N з M» | Обчислюється з переліку (`doneCount`, `total`) | Похідні дані, не дублюються окремим полем |
+| Обраний фільтр Усі / Активні / Виконані | `_TodoListScreenState._filter` (`setState`) | Стосується лише екрана списку: ефемерний стан |
+| Текст у формі додавання (назва, опис) | `TextEditingController` у `_AddTodoFormState` | Тимчасове введення одного віджета; контролери звільняються в `dispose()` |
+| Текст у формі редагування | `TextEditingController` у `_EditTodoScreenState` | Ефемерний стан екрана до натискання «Зберегти»; `dispose()` |
+| Повідомлення «Видалено ... / Скасувати» | `ScaffoldMessenger` | Тимчасове повідомлення; для скасування достатньо справи та її індексу в замиканні |
+
+## Журнал перебудов (етап 2)
+
+Журнал отримано запуском `flutter test test/rebuild_test.dart` (у віджетах є `debugPrint('build: <Віджет>')`). Після позначення справи «виконано» перебудувалися лише `TodoList`, `TodoTile` і `TodoStats`; `AddTodoForm` (поле введення нової справи) і `TodoListScreen` не перебудовувалися: екран і форма не підписані на модель, а в обробниках використано `TodoScope.read(context)`.
+
+```
+--- дія: позначили справу виконаною ---
+build: TodoList
+build: TodoTile #1
+build: TodoStats
+```
+
+Зміна фільтра перебудовує `TodoListScreen` і `TodoList`, але не `TodoStats`.
+
+## Скриншоти
+
+TODO: додати скриншоти основних екранів (список справ, екран редагування, «Скасувати» в SnackBar) в `docs/` після запуску на емуляторі/пристрої.
+
+## Декларація використання ШІ
+
+- Інструмент: Claude (Anthropic), через Claude Code.
+- Мета: створення чернетки структури проєкту, коду варіанта 2 («Список справ»), тестів і цього README за вимогами практичної 6.1.
+- Запит (промпт): [ДЕНИС: заповнити]
+- Що увійшло до роботи: код у `lib/`, тести в `test/`, текст README.
+- Власне доопрацювання: [ДЕНИС: заповнити]
